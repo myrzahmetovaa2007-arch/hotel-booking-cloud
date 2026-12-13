@@ -1,0 +1,89 @@
+name: ci-cd
+on:
+  push: {branches: [main]}
+  pull_request:
+
+env:
+  REGISTRY_ID: ${{ vars.YC_REGISTRY_ID }}
+  SERVICES: "hotel-service booking-service review-service web"
+
+jobs:
+  # ---------- Стадия 1: Test & Lint ----------
+  test-lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {service: [hotel-service, booking-service, review-service]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install
+        working-directory: services/${{ matrix.service }}
+        run: pip install -r requirements-dev.txt -r requirements.txt
+      - name: Ruff (lint)
+        run: ruff check services/${{ matrix.service }}
+      - name: Pytest
+        working-directory: services/${{ matrix.service }}
+        run: pytest -q
+
+  terraform-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: 1.9.8}
+      - run: terraform fmt -check -recursive terraform
+      - name: Validate dev and prod
+        run: |
+          for env in dev prod; do
+            terraform -chdir=terraform/environments/$env init -backend=false -input=false
+            terraform -chdir=terraform/environments/$env validate
+          done
+
+  # ---------- Стадия 2: Build & Push ----------
+  build-push:
+    needs: [test-lint, terraform-check]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Yandex Container Registry
+        run: echo '${{ secrets.YC_SA_KEY_JSON }}' | docker login cr.yandex -u json_key --password-stdin
+      - name: Build and push (tag = commit sha)
+        run: |
+          for s in $SERVICES; do
+            docker build -t cr.yandex/$REGISTRY_ID/$s:${GITHUB_SHA::8} services/$s
+            docker push cr.yandex/$REGISTRY_ID/$s:${GITHUB_SHA::8}
+          done
+
+  # ---------- Стадия 3: Deploy (Rolling Update) ----------
+  deploy:
+    needs: build-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install yc CLI and kubectl
+        run: |
+          curl -sSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash -s -- -a
+          echo "$HOME/yandex-cloud/bin" >> $GITHUB_PATH
+          sudo snap install kubectl --classic
+      - name: Kube credentials
+        run: |
+          echo '${{ secrets.YC_SA_KEY_JSON }}' > key.json
+          yc config set service-account-key key.json
+          yc config set folder-id ${{ vars.YC_FOLDER_ID }}
+          yc managed-kubernetes cluster get-credentials --id ${{ vars.YC_K8S_CLUSTER_ID }} --external --force
+      - name: Apply manifests with new image tag
+        run: |
+          cp -r k8s /tmp/k8s && cd /tmp/k8s
+          sed -i "s|REPLACE_WITH_DB_FQDN|${{ vars.DB_HOST }}|; s|REPLACE_WITH_RAW_BUCKET|${{ vars.RAW_BUCKET }}|; s|REPLACE_WITH_PROCESSED_BUCKET|${{ vars.PROCESSED_BUCKET }}|" configmap.yaml
+          curl -sL https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh | bash
+          for s in $SERVICES; do
+            ./kustomize edit set image cr.yandex/REGISTRY_ID/$s=cr.yandex/$REGISTRY_ID/$s:${GITHUB_SHA::8}
+          done
+          kubectl apply -k .
+      - name: Wait for rollout
+        run: |
+          for s in $SERVICES; do kubectl -n hotel-booking rollout status deployment/$s --timeout=180s; done

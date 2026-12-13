@@ -1,0 +1,24 @@
+### REST Client (расширение humao.rest-client). Локально: hotel 8001, booking 8002, review 8003
+@hotel = http://localhost:8001
+@booking = http://localhost:8002
+@review = http://localhost:8003
+
+GET {{hotel}}/api/hotels?city=Astana
+
+###
+GET {{hotel}}/api/hotels/1/rooms
+
+###
+POST {{booking}}/api/bookings
+Content-Type: application/json
+
+{"room_id": 1, "guest_name": "Aigerim", "guest_email": "aigerim@example.com", "check_in": "2027-02-10", "check_out": "2027-02-13"}
+
+###
+POST {{review}}/api/reviews
+Content-Type: application/json
+
+{"booking_id": 1, "guest_name": "John", "rating": 5, "text": "Great stay, friendly staff!"}
+
+###
+GET {{review}}/api/reviews?hotel_id=1&lang=ru

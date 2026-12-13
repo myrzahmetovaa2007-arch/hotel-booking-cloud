@@ -1,0 +1,81 @@
+# Локальный стенд: PostgreSQL + MinIO (S3) + 3 микросервиса.   Запуск: docker compose up --build
+x-common-env: &common-env
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: hotel_booking
+  DB_USER: app_user
+  DB_PASSWORD: local_dev_password
+  DB_SSLMODE: disable
+  DEBUG_ENDPOINTS: "true"
+  LOG_LEVEL: INFO
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hotel_booking
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: local_dev_password
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d hotel_booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "sleep 3 &&
+      mc alias set local http://minio:9000 minioadmin minioadmin &&
+      mc mb -p local/raw-uploads local/processed-data && exit 0"
+
+  hotel-service:
+    build: ./services/hotel-service
+    environment:
+      <<: *common-env
+      SEED_DEMO: "true"
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["8001:8000"]
+
+  booking-service:
+    build: ./services/booking-service
+    environment:
+      <<: *common-env
+      HOTEL_SERVICE_URL: http://hotel-service:8000
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["8002:8000"]
+
+  review-service:
+    build: ./services/review-service
+    environment:
+      <<: *common-env
+      BOOKING_SERVICE_URL: http://booking-service:8000
+      S3_ENABLED: "false"          # true + ключи MinIO, если хотите проверить presigned URL
+      TRANSLATE_FALLBACK: mock     # локально переводы имитируются; в облаке их делает Cloud Function
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["8003:8000"]
+
+  web:
+    build: ./services/web
+    environment:
+      HOTEL_UPSTREAM: http://hotel-service:8000
+      BOOKING_UPSTREAM: http://booking-service:8000
+      REVIEW_UPSTREAM: http://review-service:8000
+    depends_on: [hotel-service, booking-service, review-service]
+    ports: ["8080:8080"]       # сайт: http://localhost:8080

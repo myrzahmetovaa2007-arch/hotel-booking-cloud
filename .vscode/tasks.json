@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Локально: docker compose up", "type": "shell", "command": "docker compose up --build", "problemMatcher": [] },
+    { "label": "Тесты: все сервисы", "type": "shell", "command": "for s in hotel booking review; do (cd services/$s-service && python -m pytest -q); done", "problemMatcher": [] },
+    { "label": "Smoke-сценарий", "type": "shell", "command": "./loadtest/smoke.sh", "problemMatcher": [] },
+    { "label": "Terraform plan (dev)", "type": "shell", "command": "terraform -chdir=terraform/environments/dev plan", "problemMatcher": [] }
+  ]
+}

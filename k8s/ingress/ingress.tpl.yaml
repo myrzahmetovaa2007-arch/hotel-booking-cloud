@@ -1,0 +1,26 @@
+# Применяется через envsubst (scripts/deploy.sh). Нужен установленный ALB Ingress Controller (Helm chart yc-alb-ingress-controller).
+# Переменные: INGRESS_SUBNET_IDS, ALB_SG_ID, ALB_PUBLIC_IP, CERT_ID, DOMAIN
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hotel-booking
+  namespace: hotel-booking
+  annotations:
+    ingress.alb.yc.io/subnets: ${INGRESS_SUBNET_IDS}
+    ingress.alb.yc.io/security-groups: ${ALB_SG_ID}
+    ingress.alb.yc.io/external-ipv4-address: ${ALB_PUBLIC_IP}
+    ingress.alb.yc.io/group-name: hotel-booking
+spec:
+  tls:
+    - hosts: ["${DOMAIN}"]
+      secretName: yc-certmgr-cert-id-${CERT_ID}   # сертификат из Certificate Manager
+  rules:
+    - host: ${DOMAIN}
+      http:
+        paths:
+          - {path: /api/hotels,   pathType: Prefix, backend: {service: {name: hotel-service,   port: {number: 80}}}}
+          - {path: /api/rooms,    pathType: Prefix, backend: {service: {name: hotel-service,   port: {number: 80}}}}
+          - {path: /api/stress,   pathType: Prefix, backend: {service: {name: hotel-service,   port: {number: 80}}}}
+          - {path: /api/bookings, pathType: Prefix, backend: {service: {name: booking-service, port: {number: 80}}}}
+          - {path: /api/reviews,  pathType: Prefix, backend: {service: {name: review-service,  port: {number: 80}}}}
+          - {path: /,             pathType: Prefix, backend: {service: {name: web,             port: {number: 80}}}}

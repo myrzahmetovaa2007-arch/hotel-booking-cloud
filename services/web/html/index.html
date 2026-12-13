@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qonaq — отели Казахстана</title>
+<style>
+:root{--ink:#17382f;--ink2:#244d41;--sand:#f6efe4;--card:#fffdf8;--line:#e6dccb;--accent:#c8553d;--accent2:#e8a33d;--text:#26302c;--muted:#76806f;--ok:#2f7d4f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sand);color:var(--text)}
+h1,h2,h3,.logo{font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px}
+button{font:inherit;cursor:pointer}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+.bar{max-width:1120px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:24px}
+.logo{font-size:26px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo i{width:14px;height:14px;background:var(--accent2);transform:rotate(45deg);display:inline-block}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:none;border:0;color:#e9efe8;padding:8px 14px;border-radius:999px}
+nav button.on,nav button:hover{background:var(--ink2)}
+.hero{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 6l14 14-14 14-14-14zM40 46l14 14-14 14-14-14zM0 26l14 14-14 14zM80 26l-14 14 14 14z' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E");color:#fff;padding:56px 20px 110px}
+.hero div.in{max-width:1120px;margin:auto}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:0 0 8px;max-width:640px;line-height:1.1}
+.hero p{margin:0;color:#cfe0d6;max-width:520px}
+.search{max-width:1120px;margin:-60px auto 0;padding:0 20px;position:relative}
+.sbox{background:var(--card);border:2px solid var(--accent2);border-radius:18px;padding:16px;display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1fr auto;gap:10px;box-shadow:0 12px 30px #17382f33}
+label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn[disabled]{opacity:.5}
+main{max-width:1120px;margin:28px auto;padding:0 20px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:24px}
+aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;height:fit-content;position:sticky;top:76px}
+aside h3{margin:0 0 10px;font-size:18px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0}.chk input{width:auto}
+.list{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:220px 1fr auto;transition:.15s}
+.card:hover{box-shadow:0 8px 24px #17382f22;transform:translateY(-2px)}
+.art{display:flex;align-items:center;justify-content:center;font:700 64px Georgia,serif;color:#ffffffcc;min-height:170px}
+.body{padding:16px 18px}.body h3{margin:0;font-size:21px}
+.meta{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.stars{color:var(--accent2);letter-spacing:2px}
+.side{padding:16px 18px;text-align:right;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;border-left:1px dashed var(--line);min-width:180px}
+.score{background:var(--ink);color:#fff;border-radius:10px 10px 10px 0;padding:6px 10px;font-weight:700}
+.price{font:700 22px Georgia,serif;color:var(--ink)}.price small{display:block;font:13px system-ui;color:var(--muted)}
+.empty{text-align:center;padding:50px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;overflow:auto;z-index:50;padding:30px 12px}
+.modal.on{display:flex}
+.sheet{background:var(--sand);border-radius:20px;max-width:860px;width:100%;overflow:hidden}
+.sheet .top{padding:22px 24px;color:#fff;position:relative}
+.sheet .top h2{margin:0;font-size:30px}
+.x{position:absolute;right:14px;top:12px;background:#0004;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:20px}
+.tabs{display:flex;gap:6px;padding:12px 24px 0}.tabs button{border:0;background:none;padding:8px 14px;border-radius:999px;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff}
+.pane{padding:16px 24px 26px}
+.room{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.room b{font-size:17px}.tag{font-size:12px;background:#e8f0ea;color:var(--ink);border-radius:999px;padding:2px 10px;margin-left:6px}
+.form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{padding:10px 14px;border-radius:10px;margin-top:10px}.err{background:#fbe4de;color:#8a2e1a}.good{background:#e1f2e6;color:#1d5a35}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.rev .h{display:flex;justify-content:space-between;font-weight:600}
+.lang{display:inline-flex;gap:4px;margin-bottom:10px}.lang button{border:1px solid var(--ink);background:none;border-radius:999px;padding:3px 12px}.lang button.on{background:var(--ink);color:#fff}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
+@media(max-width:820px){.sbox{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}aside{position:static}.card{grid-template-columns:1fr}.side{border-left:0;border-top:1px dashed var(--line);flex-direction:row;align-items:center}.art{min-height:90px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo" onclick="show('home')"><i></i>Qonaq</div>
+  <nav><button id="n-home" class="on" onclick="show('home')">Отели</button><button id="n-my" onclick="show('my')">Мои брони</button></nav>
+</div></header>
+
+<section id="v-home">
+  <div class="hero"><div class="in">
+    <h1>Найдите свой дом вдали от дома</h1>
+    <p>Qonaq («гость» по-казахски) — отели Казахстана с честными ценами и отзывами на вашем языке.</p>
+  </div></div>
+  <div class="search"><div class="sbox">
+    <div><label>Город</label><input id="q-city" list="cities" placeholder="Астана, Алматы…"><datalist id="cities"></datalist></div>
+    <div><label>Заезд</label><input id="q-in" type="date"></div>
+    <div><label>Выезд</label><input id="q-out" type="date"></div>
+    <div><label>Гостей</label><select id="q-guests"></select></div>
+    <div style="align-self:end"><button class="btn" onclick="search()">Найти</button></div>
+  </div></div>
+  <main><div class="layout">
+    <aside>
+      <h3>Фильтры</h3>
+      <label>Звёзды</label>
+      <div id="f-stars"></div>
+      <label style="margin-top:12px">Цена за ночь до: <b id="f-price-v"></b></label>
+      <input id="f-price" type="range" min="5000" max="150000" step="5000" value="150000">
+      <label style="margin-top:12px">Сортировка</label>
+      <select id="f-sort"><option value="rec">Рекомендуемые</option><option value="price">Сначала дешевле</option><option value="rating">По оценке</option><option value="stars">По звёздам</option></select>
+    </aside>
+    <div><div id="count" class="meta"></div><div id="list" class="list"></div></div>
+  </div></main>
+</section>
+
+<section id="v-my" class="hidden"><main>
+  <h2>Мои бронирования</h2>
+  <div class="form" style="max-width:480px"><label>Ваш e-mail</label><input id="my-email" type="email" placeholder="you@example.com"><button class="btn" onclick="loadMy()">Показать</button></div>
+  <div id="my-list" style="margin-top:16px"></div>
+</main></section>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<footer>© Qonaq — учебный проект · PRODUCTION-GRADE CLOUD INFRASTRUCTURE</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₸';
+const PALETTE=[['#17382f','#2f7d4f'],['#8a3b2a','#e8a33d'],['#1f4b63','#4aa3a2'],['#4b2e5a','#c8553d'],['#3b3a1f','#a3a04a']];
+const grad=id=>{const p=PALETTE[id%PALETTE.length];return `linear-gradient(135deg,${p[0]},${p[1]})`};
+const starsStr=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+async function api(path,opts){
+  const r=await fetch(path,opts);
+  if(!r.ok){let m=r.statusText;try{const j=await r.json();m=typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)}catch(e){}throw new Error(m)}
+  return r.json();
+}
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return iso(d)};
+const nights=()=>Math.max(1,Math.round((new Date($('#q-out').value)-new Date($('#q-in').value))/864e5));
+let hotels=[],current=null,lang='';
+
+function show(v){['home','my'].forEach(x=>{$('#v-'+x).classList.toggle('hidden',x!==v);$('#n-'+x).classList.toggle('on',x===v)})}
+
+function init(){
+  const t=iso(new Date());$('#q-in').value=addDays(t,7);$('#q-out').value=addDays(t,10);$('#q-in').min=t;
+  $('#q-guests').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n}</option>`).join('');
+  $('#f-stars').innerHTML=[5,4,3,2].map(n=>`<label class="chk"><input type="checkbox" value="${n}" checked onchange="render()"><span class="stars">${starsStr(n)}</span></label>`).join('');
+  $('#f-price').oninput=()=>{$('#f-price-v').textContent=money($('#f-price').value);render()};
+  $('#f-sort').onchange=render;$('#f-price-v').textContent=money($('#f-price').value);
+  api('/api/hotels').then(h=>{$('#cities').innerHTML=[...new Set(h.map(x=>x.city))].map(c=>`<option value="${esc(c)}">`).join('')}).catch(()=>{});
+  search();
+}
+
+async function search(){
+  $('#list').innerHTML='<div class="empty">Ищем лучшие варианты…</div>';
+  try{
+    const city=$('#q-city').value.trim();
+    const base=await api('/api/hotels'+(city?`?city=${encodeURIComponent(city)}`:''));
+    hotels=await Promise.all(base.map(async h=>{
+      const [rooms,sum]=await Promise.all([api(`/api/hotels/${h.id}/rooms`).catch(()=>[]),api(`/api/reviews/summary?hotel_id=${h.id}`).catch(()=>null)]);
+      return {...h,rooms,rating:sum&&sum.avg_rating,reviews:sum?sum.reviews:0};
+    }));
+    render();
+  }catch(e){$('#list').innerHTML=`<div class="msg err">Не удалось загрузить отели: ${esc(e.message)}</div>`}
+}
+
+function render(){
+  const g=+$('#q-guests').value,max=+$('#f-price').value;
+  const stars=[...document.querySelectorAll('#f-stars input:checked')].map(i=>+i.value);
+  let L=hotels.map(h=>({...h,fit:h.rooms.filter(r=>r.capacity>=g)})).filter(h=>h.fit.length&&stars.includes(h.stars)&&Math.min(...h.fit.map(r=>r.price_per_night))<=max);
+  const minP=h=>Math.min(...h.fit.map(r=>r.price_per_night));
+  const s=$('#f-sort').value;
+  if(s==='price')L.sort((a,b)=>minP(a)-minP(b));
+  if(s==='rating')L.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  if(s==='stars')L.sort((a,b)=>b.stars-a.stars);
+  $('#count').textContent=`Найдено вариантов: ${L.length}`;
+  $('#list').innerHTML=L.length?L.map(h=>`
+   <div class="card">
+     <div class="art" style="background:${grad(h.id)}">${esc(h.name[0])}</div>
+     <div class="body"><h3>${esc(h.name)}</h3><div class="stars">${starsStr(h.stars)}</div>
+       <div class="meta">📍 ${esc(h.city)} · номеров подходит: ${h.fit.length}</div><div>${esc(h.description)}</div></div>
+     <div class="side">
+       <div>${h.rating?`<span class="score">${h.rating.toFixed(1)}</span><div class="meta">${h.reviews} отзывов</div>`:'<div class="meta">Нет отзывов</div>'}</div>
+       <div><div class="price">${money(minP(h))}<small>за ночь, от</small></div><button class="btn" style="margin-top:8px" onclick="openHotel(${h.id})">Смотреть номера</button></div>
+     </div>
+   </div>`).join(''):'<div class="empty">Ничего не найдено. Измените фильтры или даты.</div>';
+}
+
+function openHotel(id){
+  current=hotels.find(h=>h.id===id);lang='';
+  $('#sheet').innerHTML=`<div class="top" style="background:${grad(id)}"><button class="x" onclick="closeModal()">×</button>
+    <h2>${esc(current.name)}</h2><div class="stars">${starsStr(current.stars)}</div><div>📍 ${esc(current.city)}</div></div>
+    <div class="tabs"><button id="t-rooms" class="on" onclick="tab('rooms')">Номера</button><button id="t-rev" onclick="tab('rev')">Отзывы (${current.reviews})</button></div>
+    <div class="pane" id="pane"></div>`;
+  $('#modal').classList.add('on');tab('rooms');
+}
+function closeModal(){$('#modal').classList.remove('on')}
+function tab(t){
+  $('#t-rooms').classList.toggle('on',t==='rooms');$('#t-rev').classList.toggle('on',t==='rev');
+  if(t==='rooms')roomsPane();else reviewsPane();
+}
+function roomsPane(){
+  const n=nights(),g=+$('#q-guests').value;
+  $('#pane').innerHTML=`<div class="meta">${$('#q-in').value} → ${$('#q-out').value} · ${n} ноч. · гостей: ${g}</div>`+
+   current.rooms.map(r=>{const ok=r.capacity>=g;return `<div class="room" style="${ok?'':'opacity:.5'}">
+     <div><b>Номер ${esc(r.number)}</b><span class="tag">${esc(r.room_type)}</span><span class="tag">до ${r.capacity} гостей</span></div>
+     <div style="text-align:right"><div class="price">${money(r.price_per_night*n)}<small>${money(r.price_per_night)} × ${n}</small></div>
+     <button class="btn" ${ok?'':'disabled'} onclick="bookForm(${r.id})">Забронировать</button></div></div>`}).join('')+'<div id="bk"></div>';
+}
+function bookForm(roomId){
+  const r=current.rooms.find(x=>x.id===roomId);
+  $('#bk').innerHTML=`<div class="form"><h3 style="margin:0">Бронирование: номер ${esc(r.number)}</h3>
+   <div class="row2"><div><label>Имя и фамилия</label><input id="b-name"></div><div><label>E-mail</label><input id="b-mail" type="email"></div></div>
+   <button class="btn" id="b-go" onclick="doBook(${roomId})">Подтвердить бронь</button><div id="b-msg"></div></div>`;
+  $('#bk').scrollIntoView({behavior:'smooth'});
+}
+async function doBook(roomId){
+  const msg=$('#b-msg');msg.innerHTML='';$('#b-go').disabled=true;
+  try{
+    const b=await api('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      room_id:roomId,guest_name:$('#b-name').value.trim(),guest_email:$('#b-mail').value.trim(),check_in:$('#q-in').value,check_out:$('#q-out').value})});
+    $('#my-email').value=b.guest_email;
+    $('#bk').innerHTML=`<div class="msg good"><b>Бронь №${b.id} подтверждена!</b><br>${b.check_in} → ${b.check_out}, ночей: ${b.nights}, итого ${money(b.total_price)}.</div>
+      <div class="form"><h3 style="margin:0">Оставить отзыв (любым языком — мы переведём)</h3>
+      <div class="row2"><div><label>Оценка</label><select id="r-rate">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label>Имя</label><input id="r-name" value="${esc(b.guest_name)}"></div></div>
+      <textarea id="r-text" rows="3" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px" placeholder="Your review…"></textarea>
+      <button class="btn ghost" onclick="doReview(${b.id})">Отправить отзыв</button><div id="r-msg"></div></div>`;
+  }catch(e){
+    const t=e.message.includes('already booked')?'Этот номер занят на выбранные даты. Выберите другие даты или номер.':e.message;
+    msg.innerHTML=`<div class="msg err">${esc(t)}</div>`;$('#b-go').disabled=false;
+  }
+}
+async function doReview(bid){
+  try{
+    await api('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking_id:bid,guest_name:$('#r-name').value.trim()||'Гость',rating:+$('#r-rate').value,text:$('#r-text').value.trim()})});
+    $('#r-msg').innerHTML='<div class="msg good">Спасибо! Отзыв сохранён, перевод появится через несколько секунд.</div>';
+  }catch(e){$('#r-msg').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}
+}
+async function reviewsPane(){
+  $('#pane').innerHTML='<div class="empty">Загрузка…</div>';
+  try{
+    const q=`/api/reviews?hotel_id=${current.id}`+(lang?`&lang=${lang}`:'');
+    const L=await api(q);
+    const sw=[['','Оригинал'],['ru','RU'],['en','EN'],['kk','KZ']].map(([k,t])=>`<button class="${lang===k?'on':''}" onclick="lang='${k}';reviewsPane()">${t}</button>`).join('');
+    $('#pane').innerHTML=`<div class="lang">${sw}</div>`+(L.length?L.map(r=>`<div class="rev"><div class="h"><span>${esc(r.guest_name)}</span><span class="stars">${starsStr(r.rating)}</span></div>
+      <div>${esc(r.display_text)}</div>${lang&&r.display_text===r.text&&!r.translations[lang]?'<div class="meta">Перевод ещё готовится…</div>':''}</div>`).join(''):'<div class="empty">Отзывов пока нет</div>');
+  }catch(e){$('#pane').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}
+}
+async function loadMy(){
+  const email=$('#my-email').value.trim();if(!email)return;
+  try{
+    const L=await api('/api/bookings?guest_email='+encodeURIComponent(email));
+    $('#my-list').innerHTML=L.length?L.map(b=>`<div class="room"><div><b>Бронь №${b.id}</b> · номер #${b.room_id}<div class="meta">${b.check_in} → ${b.check_out} · ${money(b.total_price)} · ${esc(b.status)}</div></div>
+      ${b.status==='confirmed'?`<button class="btn ghost" onclick="cancelB(${b.id})">Отменить</button>`:''}</div>`).join(''):'<div class="empty">Броней не найдено</div>';
+  }catch(e){$('#my-list').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}
+}
+async function cancelB(id){await api(`/api/bookings/${id}/cancel`,{method:'POST'});loadMy()}
+init();
+</script>
+</body>
+</html>

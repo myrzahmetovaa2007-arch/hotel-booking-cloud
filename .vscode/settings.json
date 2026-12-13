@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": ".venv/bin/python",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["services/hotel-service"],
+  "editor.formatOnSave": true,
+  "[terraform]": { "editor.defaultFormatter": "hashicorp.terraform" },
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+  "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true }
+}

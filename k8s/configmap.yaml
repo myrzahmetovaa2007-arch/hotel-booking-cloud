@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: hotel-booking
+data:
+  DB_HOST: "REPLACE_WITH_DB_FQDN"          # terraform output db_host (c-<id>.rw.mdb.yandexcloud.net)
+  DB_PORT: "5432"
+  DB_NAME: "hotel_booking"
+  DB_USER: "app_user"
+  DB_SSLMODE: "require"
+  HOTEL_SERVICE_URL: "http://hotel-service"
+  BOOKING_SERVICE_URL: "http://booking-service"
+  S3_ENABLED: "true"
+  S3_ENDPOINT: "https://storage.yandexcloud.net"
+  RAW_BUCKET: "REPLACE_WITH_RAW_BUCKET"    # terraform output raw_bucket
+  PROCESSED_BUCKET: "REPLACE_WITH_PROCESSED_BUCKET"
+  TARGET_LANGS: "ru,en,kk"
+  LOG_LEVEL: "INFO"
+  DEBUG_ENDPOINTS: "true"                  # выключить в реальном проде (/api/stress, /api/debug/error)
