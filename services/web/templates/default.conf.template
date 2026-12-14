@@ -1,4 +1,4 @@
-# Статика сайта + проксирование /api на микросервисы (локально и как запасной путь в кластере).
+# Статика сайта + проксирование /api на микросервисы
 server {
   listen 8080;
   root /usr/share/nginx/html;
@@ -9,6 +9,7 @@ server {
   location /api/stress   { proxy_pass ${HOTEL_UPSTREAM};   proxy_set_header Host $host; }
   location /api/bookings { proxy_pass ${BOOKING_UPSTREAM}; proxy_set_header Host $host; }
   location /api/reviews  { proxy_pass ${REVIEW_UPSTREAM};  proxy_set_header Host $host; }
+  location /api/auth     { proxy_pass ${AUTH_UPSTREAM};    proxy_set_header Host $host; }
 
   location / { try_files $uri /index.html; }
 }

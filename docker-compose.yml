@@ -8,6 +8,7 @@ x-common-env: &common-env
   DB_SSLMODE: disable
   DEBUG_ENDPOINTS: "true"
   LOG_LEVEL: INFO
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
 
 services:
   postgres:
@@ -24,7 +25,7 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -32,7 +33,7 @@ services:
     ports: ["9000:9000", "9001:9001"]
 
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
     depends_on: [minio]
     entrypoint: >
       /bin/sh -c "sleep 3 &&
@@ -70,6 +71,16 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
     ports: ["8003:8000"]
+  auth-service:
+    build: ./services/auth-service
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["8004:8000"]
 
   web:
     build: ./services/web
@@ -77,5 +88,10 @@ services:
       HOTEL_UPSTREAM: http://hotel-service:8000
       BOOKING_UPSTREAM: http://booking-service:8000
       REVIEW_UPSTREAM: http://review-service:8000
-    depends_on: [hotel-service, booking-service, review-service]
+      AUTH_UPSTREAM: http://auth-service:8000
+    depends_on:
+      - hotel-service
+      - booking-service
+      - review-service
+      - auth-service
     ports: ["8080:8080"]       # сайт: http://localhost:8080
